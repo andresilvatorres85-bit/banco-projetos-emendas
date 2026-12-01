@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="Banco de Projetos de Emendas Parlamentares ao PLOA 2028 — Exército Brasileiro. Consulta por OM, cidade, estado, ação orçamentária, comando militar de área e órgão gestor.">
+<title>Banco de Projetos de Emendas Parlamentares ao PLOA 2028</title>
+<!-- Modo embutido (?embed=1): marca o documento antes da primeira pintura para
+     esconder o cabeçalho quando o app roda dentro de outro sistema. -->
+<script>(function(){try{if(new URLSearchParams(location.search).has("embed"))document.documentElement.classList.add("embed");}catch(e){}})();</script>
+<!-- PWA: "Adicionar à Tela de Início" (instala separado do app do PLOA 2027) -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0c2b22">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Emendas EB 2028">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* =====================================================================
+   Identidade visual PLOA 2028
+   Base "papel" clara, verde-floresta institucional e as cores do brasão
+   (verde, amarelo-ouro e azul) como acentos. Tema escuro automático.
+   ===================================================================== */
+:root{
+  --bg:#f3f1ea; --superficie:#ffffff; --superficie-2:#f8f7f2; --superficie-3:#eeece4;
+  --tinta:#14211b; --tinta-2:#43514a; --tinta-3:#6e7a73; --linha:#e1ded4; --linha-forte:#cfcbbf;
+  --primaria:#0c2b22; --primaria-2:#154d3a; --primaria-3:#1f6a50; --primaria-suave:#e3efe8;
+  --ouro:#e8be30; --ouro-suave:#fbf1cf; --ouro-tinta:#6b5200;
+  --verde-bandeira:#00923f; --azul:#1d4f91; --azul-suave:#e5edf8; --azul-tinta:#1b447c;
+  --custeio:#1f8a63; --investimento:#2b5fab;
+  --alerta-bg:#fdf3d7; --alerta-tx:#7a5d0e; --alerta-bd:#e8cf8a;
+  --sombra-1:0 1px 2px rgba(12,43,34,.06),0 2px 8px rgba(12,43,34,.05);
+  --sombra-2:0 6px 16px rgba(12,43,34,.10),0 18px 40px rgba(12,43,34,.08);
+  --raio:14px; --raio-p:10px;
+  --fonte:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --fonte-num:"Barlow Condensed","Arial Narrow","Roboto Condensed",var(--fonte);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0a1411; --superficie:#111e19; --superficie-2:#15251f; --superficie-3:#1a2d26;
+    --tinta:#e6eee9; --tinta-2:#b3c0b8; --tinta-3:#85948b; --linha:#22362e; --linha-forte:#2e463c;
+    --primaria:#08201a; --primaria-2:#1a5a44; --primaria-3:#4cb88f; --primaria-suave:#173a2e;
+    --ouro:#f0c64a; --ouro-suave:#3a3214; --ouro-tinta:#f3d77f;
+    --azul:#6f9fe0; --azul-suave:#18273c; --azul-tinta:#a9c6f0;
+    --custeio:#38b183; --investimento:#5b8fe0;
+    --alerta-bg:#3a3010; --alerta-tx:#f3d77f; --alerta-bd:#6b5a1d;
+    --sombra-1:0 1px 2px rgba(0,0,0,.35); --sombra-2:0 10px 30px rgba(0,0,0,.45);
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--fonte);background:var(--bg);color:var(--tinta);line-height:1.5;font-size:15px;
+  -webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--primaria-3)}
+.ico{width:1em;height:1em;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round;vertical-align:-.125em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Cabeçalho ---------- */
+.topo{position:relative;color:#fff;background:
+  radial-gradient(900px 320px at 85% -40%,rgba(232,190,48,.20),transparent 60%),
+  radial-gradient(700px 300px at -10% 120%,rgba(0,146,63,.28),transparent 60%),
+  repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 2px,transparent 2px 14px),
+  linear-gradient(160deg,#0c2b22,#123f31 60%,#0f3529);
+  padding:18px 16px 64px;overflow:hidden}
+.topo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:
+  linear-gradient(90deg,var(--verde-bandeira) 0 50%,var(--ouro) 50% 80%,#1d4f91 80% 100%)}
+.topo-inner{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.brasao{flex:0 0 auto;height:58px;width:auto;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.marca{flex:1;min-width:0}
+.sobretitulo{display:block;font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ouro);opacity:.95}
+.topo h1{font-size:1.12rem;font-weight:700;line-height:1.25;letter-spacing:-.01em;margin-top:2px}
+.topo p{font-size:.82rem;color:rgba(255,255,255,.75);margin-top:4px}
+.selo{flex:0 0 auto;display:none;flex-direction:column;align-items:center;justify-content:center;
+  border:1.5px solid rgba(232,190,48,.6);border-radius:12px;padding:6px 14px 4px;
+  background:rgba(0,0,0,.18);backdrop-filter:blur(2px)}
+.selo span{font-size:.66rem;font-weight:700;letter-spacing:.22em;color:rgba(255,255,255,.8)}
+.selo strong{font-family:var(--fonte-num);font-size:2rem;line-height:1;color:var(--ouro);letter-spacing:.02em}
+@media(min-width:640px){.selo{display:flex}}
+@media(min-width:900px){
+  .topo{padding:26px 24px 76px}
+  .brasao{height:78px}
+  .topo h1{font-size:1.6rem}
+  .topo p{font-size:.9rem}
+  .selo{padding:8px 20px 6px}.selo strong{font-size:2.6rem}
+}
+.aviso-edicao{max-width:1280px;margin:14px auto 0;display:flex;gap:10px;align-items:flex-start;
+  background:rgba(232,190,48,.14);border:1px solid rgba(232,190,48,.45);color:#fbecc0;
+  border-radius:10px;padding:9px 12px;font-size:.8rem;line-height:1.4}
+.aviso-edicao[hidden]{display:none}
+.aviso-edicao .ico{color:var(--ouro);margin-top:2px}
+
+/* ---------- Indicadores (KPIs) ---------- */
+.kpis{position:relative;z-index:2;max-width:1280px;margin:-46px auto 0;padding:0 16px;
+  display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:900px){.kpis{grid-template-columns:repeat(4,1fr);gap:14px;padding:0 24px;margin-top:-54px}}
+.kpi{background:var(--superficie);border:1px solid var(--linha);border-radius:var(--raio);
+  padding:12px 14px;box-shadow:var(--sombra-2);min-width:0}
+.kpi .rot{display:flex;align-items:center;gap:6px;font-size:.68rem;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--tinta-3)}
+.kpi .rot i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.kpi .num{font-family:var(--fonte-num);font-weight:700;font-size:1.75rem;line-height:1.1;margin-top:4px;
+  color:var(--tinta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .sub{font-size:.72rem;color:var(--tinta-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.principal{background:var(--primaria-2);border-color:var(--primaria-2);color:#fff}
+.kpi.principal .rot{color:rgba(255,255,255,.72)}
+.kpi.principal .num{color:#fff}
+.kpi.principal .sub{color:rgba(255,255,255,.7)}
+@media(min-width:900px){.kpi{padding:14px 18px}.kpi .num{font-size:2.15rem}}
+html.embed .topo{display:none}
+html.embed .kpis{margin-top:14px}
+
+/* ---------- Estrutura em duas colunas ---------- */
+.layout{max-width:1280px;margin:0 auto;padding:16px 16px 40px;display:block}
+@media(min-width:1024px){
+  .layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;padding:22px 24px 48px;align-items:start}
+}
+
+/* ---------- Painel de filtros (folha inferior no celular, coluna fixa no desktop) ---------- */
+.painel{background:var(--superficie);border:1px solid var(--linha);border-radius:var(--raio);box-shadow:var(--sombra-1)}
+.painel-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:14px 16px 10px;border-bottom:1px solid var(--linha)}
+.painel-topo h2{font-size:.95rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.painel-topo h2 .ico{color:var(--primaria-3)}
+.painel-corpo{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.campo label{display:block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;
+  color:var(--tinta-3);margin-bottom:5px}
+.campo select{width:100%;padding:10px 34px 10px 11px;border:1.5px solid var(--linha-forte);border-radius:var(--raio-p);
+  background:var(--superficie-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236e7a73' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 12px center/12px 8px no-repeat;
+  font-size:.9rem;color:var(--tinta);appearance:none;-webkit-appearance:none;text-overflow:ellipsis}
+.campo select:hover{border-color:var(--primaria-3)}
+.campo select:focus-visible{outline:3px solid rgba(31,106,80,.35);outline-offset:1px;border-color:var(--primaria-3)}
+.campo select.ativo{border-color:var(--primaria-3);background-color:var(--primaria-suave);font-weight:600}
+.painel-rodape{display:flex;gap:8px;padding:0 16px 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--raio-p);
+  padding:10px 16px;font-weight:600;font-size:.88rem;border:1.5px solid transparent;text-decoration:none;
+  transition:background .15s,border-color .15s,color .15s}
+.btn-primario{background:var(--primaria-2);color:#fff}
+.btn-primario:hover{background:var(--primaria-3)}
+.btn-contorno{background:transparent;border-color:var(--linha-forte);color:var(--tinta-2)}
+.btn-contorno:hover{border-color:var(--primaria-3);color:var(--primaria-3)}
+.btn-contorno:disabled{opacity:.45;cursor:default;border-color:var(--linha-forte);color:var(--tinta-3)}
+.btn:focus-visible,.chip:focus-visible,.icone-btn:focus-visible{outline:3px solid rgba(31,106,80,.4);outline-offset:2px}
+.icone-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:999px;
+  border:none;background:var(--superficie-3);color:var(--tinta-2);font-size:1.05rem}
+.painel .fechar-painel,.painel .ver-resultados{display:inline-flex}
+.fundo-painel{position:fixed;inset:0;background:rgba(6,18,14,.5);z-index:55;opacity:0;pointer-events:none;transition:opacity .2s}
+.fundo-painel.open{opacity:1;pointer-events:auto}
+@media(max-width:1023px){
+  .painel{position:fixed;left:0;right:0;bottom:0;z-index:60;border-radius:20px 20px 0 0;max-height:88vh;
+    display:flex;flex-direction:column;transform:translateY(105%);transition:transform .25s ease;
+    padding-bottom:env(safe-area-inset-bottom)}
+  .painel.open{transform:none}
+  .painel::before{content:"";display:block;width:42px;height:5px;border-radius:9px;background:var(--linha-forte);margin:8px auto 0}
+  .painel-corpo{overflow-y:auto}
+  .painel-rodape .btn{flex:1}
+}
+@media(min-width:1024px){
+  .painel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow-y:auto}
+  .painel .fechar-painel,.painel .ver-resultados,.fundo-painel{display:none}
+  .painel-rodape .btn{flex:1}
+}
+
+/* ---------- Barra de resultados ---------- */
+.barra{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:saturate(1.4) blur(8px);-webkit-backdrop-filter:saturate(1.4) blur(8px);
+  margin:0 -16px 12px;padding:10px 16px;border-bottom:1px solid var(--linha)}
+@media(min-width:1024px){.barra{margin:0 0 14px;padding:0 0 12px;position:static;background:none;backdrop-filter:none;border-bottom:1px solid var(--linha)}}
+.barra-linha{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.resumo{font-size:.9rem;color:var(--tinta-2)}
+.resumo strong{color:var(--tinta);font-weight:700}
+.resumo .valor{white-space:nowrap}
+.barra-acoes{display:flex;align-items:center;gap:8px}
+.ordenar{position:relative;display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--tinta-3)}
+.ordenar select{border:1.5px solid var(--linha-forte);border-radius:999px;padding:6px 28px 6px 12px;
+  font-size:.82rem;background:var(--superficie) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236e7a73' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") right 11px center/10px 7px no-repeat;
+  appearance:none;-webkit-appearance:none;color:var(--tinta-2)}
+.ordenar select:focus-visible{outline:3px solid rgba(31,106,80,.35)}
+.btn-filtros{display:inline-flex;align-items:center;gap:8px;background:var(--primaria-2);color:#fff;border:none;
+  border-radius:999px;padding:8px 16px;font-weight:600;font-size:.88rem}
+.btn-filtros .badge-num{background:var(--ouro);color:#3b2c00;border-radius:999px;min-width:20px;height:20px;
+  display:none;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;padding:0 6px}
+.btn-filtros .badge-num.on{display:inline-flex}
+@media(min-width:1024px){.btn-filtros{display:none}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chips:empty{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;background:var(--primaria-suave);
+  color:var(--primaria-3);border:1px solid color-mix(in srgb,var(--primaria-3) 30%,transparent);
+  border-radius:999px;padding:4px 6px 4px 11px;font-size:.78rem;font-weight:600}
+.chip b{font-weight:500;color:var(--tinta-3)}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip .x{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:999px;
+  background:color-mix(in srgb,var(--primaria-3) 16%,transparent);font-size:.7rem}
+.chip:hover .x{background:var(--primaria-3);color:#fff}
+.chip.limpar{background:none;border-color:transparent;color:var(--tinta-3);text-decoration:underline;padding:4px 8px}
+
+/* ---------- Cartões ---------- */
+.grade{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1280px){.grade{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{position:relative;background:var(--superficie);border:1px solid var(--linha);border-radius:var(--raio);
+  padding:15px 16px 14px;box-shadow:var(--sombra-1);display:flex;flex-direction:column;gap:9px;cursor:pointer;
+  transition:transform .14s,box-shadow .14s,border-color .14s;content-visibility:auto;contain-intrinsic-size:240px;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--primaria-3);opacity:0;transition:opacity .14s}
+.card:hover{transform:translateY(-2px);box-shadow:var(--sombra-2);border-color:color-mix(in srgb,var(--primaria-3) 40%,var(--linha))}
+.card:hover::before,.card:focus-visible::before{opacity:1}
+.card:focus-visible{outline:3px solid rgba(31,106,80,.4);outline-offset:2px}
+.tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{font-size:.66rem;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:6px;white-space:nowrap;
+  background:var(--superficie-3);color:var(--tinta-2)}
+.tag.cmila{background:var(--primaria-suave);color:var(--primaria-3)}
+.tag.acao{background:var(--ouro-suave);color:var(--ouro-tinta)}
+.tag.orgao{background:var(--azul-suave);color:var(--azul-tinta)}
+.tag.aviso{background:var(--alerta-bg);color:var(--alerta-tx);border:1px solid var(--alerta-bd)}
+.card h3{font-size:.95rem;font-weight:600;line-height:1.35;color:var(--tinta)}
+.meta{display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:var(--tinta-2)}
+.meta div{display:flex;gap:6px;align-items:flex-start;min-width:0}
+.meta .ico{color:var(--tinta-3);margin-top:3px}
+.meta .local{font-weight:600;color:var(--tinta)}
+.meta .om span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-valor{margin-top:auto;padding-top:10px;border-top:1px dashed var(--linha)}
+.card-valor .valor{font-family:var(--fonte-num);font-weight:700;font-size:1.45rem;line-height:1.1;color:var(--primaria-3)}
+.divisao{display:flex;height:6px;border-radius:99px;overflow:hidden;background:var(--superficie-3);margin-top:8px}
+.divisao i{display:block;height:100%}
+.divisao .g3{background:var(--custeio)}
+.divisao .g4{background:var(--investimento)}
+.legenda{display:flex;justify-content:space-between;gap:8px;font-size:.7rem;color:var(--tinta-3);margin-top:5px}
+.legenda span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.legenda i{width:7px;height:7px;border-radius:2px;display:inline-block}
+
+/* ---------- Estados ---------- */
+.estado{padding:52px 20px;text-align:center;color:var(--tinta-3);background:var(--superficie);
+  border:1px dashed var(--linha-forte);border-radius:var(--raio)}
+.estado .ico{font-size:2.2rem;color:var(--primaria-3);margin-bottom:10px}
+.estado h2{font-size:1.05rem;color:var(--tinta);margin-bottom:6px}
+.estado .btn{margin-top:14px}
+.esqueleto{height:220px;border-radius:var(--raio);background:linear-gradient(90deg,var(--superficie) 0%,var(--superficie-3) 50%,var(--superficie) 100%);
+  background-size:200% 100%;animation:brilho 1.2s linear infinite;border:1px solid var(--linha)}
+@keyframes brilho{to{background-position:-200% 0}}
+
+/* ---------- Detalhe (gaveta lateral; tela cheia no celular) ---------- */
+.overlay{position:fixed;inset:0;background:rgba(6,18,14,.55);z-index:50;display:none;justify-content:flex-end}
+.overlay.open{display:flex}
+.detalhe{background:var(--bg);width:100%;height:100%;overflow-y:auto;display:flex;flex-direction:column;
+  animation:entrar .22s ease}
+@keyframes entrar{from{transform:translateX(24px);opacity:.4}to{transform:none;opacity:1}}
+@media(min-width:768px){.detalhe{max-width:640px;box-shadow:-20px 0 60px rgba(0,0,0,.25)}}
+.detalhe-topo{position:sticky;top:0;z-index:2;color:#fff;padding:16px 20px 18px;
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 2px,transparent 2px 14px),linear-gradient(160deg,#0c2b22,#154d3a)}
+.detalhe-topo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;
+  background:linear-gradient(90deg,var(--verde-bandeira) 0 50%,#e8be30 50% 80%,#1d4f91 80% 100%)}
+.detalhe-topo .linha1{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.detalhe-topo .tags .tag{background:rgba(255,255,255,.12);color:#fff}
+.detalhe-topo .tags .tag.aviso{background:#fdf3d7;color:#7a5d0e}
+.detalhe-topo .fechar{background:rgba(255,255,255,.14);color:#fff}
+.detalhe-topo .fechar:hover{background:rgba(255,255,255,.28)}
+.detalhe-topo h2{font-size:1.15rem;line-height:1.35;font-weight:700}
+.detalhe-topo .local{display:flex;align-items:center;gap:6px;font-size:.85rem;color:rgba(255,255,255,.8);margin-top:6px}
+.detalhe-corpo{padding:18px 20px 30px;display:flex;flex-direction:column;gap:16px}
+.valor-hero{background:var(--superficie);border:1px solid var(--linha);border-radius:var(--raio);padding:16px;box-shadow:var(--sombra-1)}
+.valor-hero .rot{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta-3)}
+.valor-hero .num{font-family:var(--fonte-num);font-weight:700;font-size:2.4rem;line-height:1.05;color:var(--primaria-3)}
+.valor-hero .divisao{height:10px;margin-top:12px}
+.gnds{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.gnds div{font-size:.78rem;color:var(--tinta-3)}
+.gnds strong{display:block;font-size:.95rem;color:var(--tinta);font-weight:600}
+.gnds i{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:6px}
+.acoes-detalhe{display:flex;gap:10px;flex-wrap:wrap}
+.acoes-detalhe .btn{padding:12px 18px;font-size:.92rem}
+.bloco{background:var(--superficie);border:1px solid var(--linha);border-radius:var(--raio);padding:14px 16px}
+.bloco h4{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--tinta-3);margin-bottom:5px}
+.bloco p{font-size:.92rem;color:var(--tinta)}
+.grade-dados{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--linha);
+  border:1px solid var(--linha);border-radius:var(--raio);overflow:hidden}
+@media(min-width:560px){.grade-dados{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dado{background:var(--superficie);padding:11px 13px}
+.dado.largo{grid-column:1/-1}
+.dado .rotulo{font-size:.66rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--tinta-3)}
+.dado .valor-d{font-size:.9rem;font-weight:600;color:var(--tinta);word-break:break-word}
+.aviso-classificacao{display:flex;gap:10px;background:var(--alerta-bg);border:1px solid var(--alerta-bd);color:var(--alerta-tx);
+  border-radius:var(--raio-p);padding:10px 12px;font-size:.83rem}
+.aviso-classificacao .ico{margin-top:2px}
+.fonte-info{font-size:.75rem;color:var(--tinta-3);display:flex;gap:6px}
+.fonte-info .ico{margin-top:3px}
+
+/* ---------- Visor interno de PDF (não sai do aplicativo) ---------- */
+.visor{position:fixed;inset:0;z-index:70;background:rgba(5,14,11,.97);display:none;flex-direction:column}
+.visor.open{display:flex}
+.visor-topo{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));
+  background:#0c2b22;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.visor-topo .titulo{flex:1;font-size:.85rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.visor-topo .fechar-visor{background:rgba(255,255,255,.14);color:#fff}
+.visor-topo a.baixar{display:inline-flex;align-items:center;gap:6px;background:var(--ouro);color:#2b2000;text-decoration:none;
+  border-radius:999px;padding:8px 14px;font-weight:700;font-size:.82rem;white-space:nowrap}
+.visor-corpo{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px;text-align:center}
+.visor-corpo img{max-width:100%;height:auto;border-radius:6px;box-shadow:0 8px 34px rgba(0,0,0,.6);background:#fff}
+.visor-corpo .carregando-pdf{color:rgba(255,255,255,.7);padding:40px 10px;font-size:.9rem}
+
+footer{max-width:1280px;margin:0 auto;padding:18px 16px 40px;font-size:.75rem;color:var(--tinta-3);
+  border-top:1px solid var(--linha);display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+@media(min-width:1024px){footer{padding:18px 24px 48px}}
+footer .ed{font-family:var(--fonte-num);font-weight:700;font-size:.95rem;letter-spacing:.04em;color:var(--primaria-3)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Ícones (SVG inline, sem dependências externas) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-filtro" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-om" viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6M4 21h16"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-voltar" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-baixar" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></symbol>
+  <symbol id="i-olho" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/></symbol>
+  <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></symbol>
+</svg>
+
+<header class="topo">
+  <div class="topo-inner">
+    <img class="brasao" src="assets/brasao.png" alt="Brasão do Exército Brasileiro">
+    <div class="marca">
+      <span class="sobretitulo">Exército Brasileiro</span>
+      <h1>Banco de Projetos de Emendas Parlamentares ao PLOA 2028</h1>
+      <p id="subtitulo">Consulta pública aos projetos das cartilhas do Exército Brasileiro</p>
+    </div>
+    <div class="selo" aria-hidden="true"><span>PLOA</span><strong id="seloAno">2028</strong></div>
+  </div>
+  <div class="aviso-edicao" id="avisoEdicao" hidden>
+    <svg class="ico"><use href="#i-info"/></svg><span id="avisoEdicaoTexto"></span>
+  </div>
+</header>
+
+<section class="kpis" aria-label="Indicadores conforme os filtros">
+  <div class="kpi principal"><div class="rot">Projetos</div><div class="num" id="kpiQtd">—</div><div class="sub" id="kpiQtdSub">&nbsp;</div></div>
+  <div class="kpi"><div class="rot">Valor total</div><div class="num" id="kpiTotal">—</div><div class="sub" id="kpiTotalSub">&nbsp;</div></div>
+  <div class="kpi"><div class="rot"><i style="background:var(--custeio)"></i>Custeio · GND3</div><div class="num" id="kpiG3">—</div><div class="sub" id="kpiG3Sub">&nbsp;</div></div>
+  <div class="kpi"><div class="rot"><i style="background:var(--investimento)"></i>Investimento · GND4</div><div class="num" id="kpiG4">—</div><div class="sub" id="kpiG4Sub">&nbsp;</div></div>
+</section>
+
+<div class="layout">
+  <aside class="painel" id="painelFiltros" aria-label="Filtros">
+    <div class="painel-topo">
+      <h2><svg class="ico"><use href="#i-filtro"/></svg>Filtros</h2>
+      <button class="icone-btn fechar-painel" type="button" id="btnFecharPainel" aria-label="Fechar filtros"><svg class="ico"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="painel-corpo">
+      <div class="campo"><label for="f-om">OM Beneficiada</label>
+        <select id="f-om" data-chave="om"><option value="">Todas</option></select></div>
+      <div class="campo"><label for="f-cidade">Cidade</label>
+        <select id="f-cidade" data-chave="cidade"><option value="">Todas</option></select></div>
+      <div class="campo"><label for="f-uf">Estado</label>
+        <select id="f-uf" data-chave="uf"><option value="">Todos</option></select></div>
+      <div class="campo"><label for="f-acao">Ação Orçamentária</label>
+        <select id="f-acao" data-chave="acao"><option value="">Todas</option></select></div>
+      <div class="campo"><label for="f-cmila">Comando Militar de Área</label>
+        <select id="f-cmila" data-chave="cmila"><option value="">Todos</option></select></div>
+      <div class="campo"><label for="f-orgao">Órgão Gestor</label>
+        <select id="f-orgao" data-chave="orgao"><option value="">Todos</option></select></div>
+    </div>
+    <div class="painel-rodape">
+      <button class="btn btn-contorno" type="button" id="btnLimpar" disabled>Limpar filtros</button>
+      <button class="btn btn-primario ver-resultados" type="button" id="btnVerResultados">Ver projetos</button>
+    </div>
+  </aside>
+  <div class="fundo-painel" id="fundoPainel"></div>
+
+  <main>
+    <div class="barra">
+      <div class="barra-linha">
+        <div class="resumo" id="resumo" aria-live="polite">Carregando…</div>
+        <div class="barra-acoes">
+          <label class="ordenar"><span class="sr">Ordenar por</span>
+            <select id="ordenar" aria-label="Ordenar por">
+              <option value="padrao">Ordem original</option>
+              <option value="valor-desc">Maior valor</option>
+              <option value="valor-asc">Menor valor</option>
+              <option value="titulo">Título (A–Z)</option>
+              <option value="cidade">Cidade (A–Z)</option>
+            </select>
+          </label>
+          <button class="btn-filtros" id="btnFiltros" type="button" aria-expanded="false" aria-controls="painelFiltros">
+            <svg class="ico"><use href="#i-filtro"/></svg>Filtros <span class="badge-num" id="badgeNum">0</span>
+          </button>
+        </div>
+      </div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div id="conteudo"><div class="grade" aria-busy="true"><div class="esqueleto"></div><div class="esqueleto"></div><div class="esqueleto"></div></div></div>
+  </main>
+</div>
+
+<footer>
+  <p>Fonte: cartilhas públicas do Banco de Projetos de Emendas Parlamentares do Exército Brasileiro.
+  Os PDFs individuais são recortes fiéis das páginas originais das cartilhas.</p>
+  <span class="ed">EDIÇÃO PLOA <span id="rodapeAno">2028</span></span>
+</footer>
+
+<div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="Visualização do PDF do projeto">
+  <div class="visor-topo">
+    <button class="icone-btn fechar-visor" type="button" id="btnFecharVisor" aria-label="Voltar ao projeto"><svg class="ico"><use href="#i-voltar"/></svg></button>
+    <div class="titulo" id="visorTitulo"></div>
+    <a class="baixar" id="visorBaixar" href="#" download target="_blank" rel="noopener"><svg class="ico"><use href="#i-baixar"/></svg>Baixar</a>
+  </div>
+  <div class="visor-corpo" id="visorCorpo"></div>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Detalhe do projeto">
+  <div class="detalhe" id="detalhe"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* Estado dos filtros: vive SOMENTE neste navegador (variáveis locais + URL).
+   Nenhum estado é compartilhado entre usuários — o site é 100% estático. */
+var DADOS = null;
+var CHAVES = ["om","cidade","uf","acao","cmila","orgao"];
+var ROTULOS = {om:"OM",cidade:"Cidade",uf:"Estado",acao:"Ação",cmila:"C Mil A",orgao:"Órgão"};
+var filtros = { om:"", cidade:"", uf:"", acao:"", cmila:"", orgao:"" };
+var ordenacao = "padrao";
+var NAO_CLASSIFICADO = "NÃO CLASSIFICADO";
+var NOMES_CMILA = {};
+
+var $ = function(id){ return document.getElementById(id); };
+var fmtBRL = new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"});
+var fmtNum = new Intl.NumberFormat("pt-BR");
+var fmtPct = new Intl.NumberFormat("pt-BR",{style:"percent",maximumFractionDigits:0});
+var fmtCompacto;
+try{ fmtCompacto = new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",notation:"compact",maximumFractionDigits:2}); }
+catch(e){ fmtCompacto = fmtBRL; }
+
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function ico(nome){ return '<svg class="ico" aria-hidden="true"><use href="#i-'+nome+'"/></svg>'; }
+
+/* ---------- URL <-> filtros (links compartilháveis; cada aba é independente) ---------- */
+function lerURL(){
+  var p = new URLSearchParams(location.search);
+  CHAVES.forEach(function(k){ filtros[k] = p.get(k)||""; });
+  ordenacao = p.get("ord") || "padrao";
+}
+function gravarURL(){
+  var p = new URLSearchParams(location.search);
+  CHAVES.forEach(function(k){ if(filtros[k]) p.set(k,filtros[k]); else p.delete(k); });
+  if(ordenacao!=="padrao") p.set("ord",ordenacao); else p.delete("ord");
+  var qs = p.toString();
+  history.replaceState(null,"",location.pathname+(qs?"?"+qs:"")+location.hash);
+}
+
+/* ---------- Aplicação dos filtros ---------- */
+function casa(proj, ignorar){
+  if(ignorar!=="om" && filtros.om && proj.omBeneficiada!==filtros.om) return false;
+  if(ignorar!=="cidade" && filtros.cidade && proj.cidade!==filtros.cidade) return false;
+  if(ignorar!=="uf" && filtros.uf && proj.uf!==filtros.uf) return false;
+  if(ignorar!=="acao" && filtros.acao && proj.acaoOrcamentaria!==filtros.acao) return false;
+  if(ignorar!=="cmila" && filtros.cmila && proj.cMilA!==filtros.cmila) return false;
+  if(ignorar!=="orgao" && filtros.orgao &&
+     (proj.orgaosGestores||[proj.orgaoGestor]).indexOf(filtros.orgao)<0) return false;
+  return true;
+}
+function filtrados(){ return DADOS.projetos.filter(function(p){ return casa(p,null); }); }
+
+/* Opções de cada select restritas pelos DEMAIS filtros ativos (facetado).
+   O extrator pode devolver um valor único ou uma lista (ex.: órgãos gestores). */
+function opcoes(chave, extrator){
+  var m = new Map();
+  DADOS.projetos.forEach(function(p){
+    if(!casa(p,chave)) return;
+    var v = extrator(p);
+    if(v==null||v==="") return;
+    (Array.isArray(v)?v:[v]).forEach(function(x){
+      if(x!=null&&x!=="") m.set(x,(m.get(x)||0)+1);
+    });
+  });
+  return m;
+}
+
+function preencherSelect(sel, mapa, atual, rotuloExtra){
+  var chaves = Array.from(mapa.keys()).sort(function(a,b){
+    return String(a).localeCompare(String(b),"pt-BR");
+  });
+  var fem = sel.dataset.chave==="om"||sel.dataset.chave==="cidade"||sel.dataset.chave==="acao";
+  var html = '<option value="">'+(fem?"Todas":"Todos")+'</option>';
+  var atualPresente = false;
+  chaves.forEach(function(k){
+    if(k===atual) atualPresente = true;
+    var extra = rotuloExtra ? rotuloExtra(k) : "";
+    html += '<option value="'+esc(k)+'">'+esc(k)+extra+' ('+mapa.get(k)+')</option>';
+  });
+  /* mantém a seleção atual mesmo que a combinação a tenha esvaziado */
+  if(atual && !atualPresente) html += '<option value="'+esc(atual)+'">'+esc(atual)+' (0)</option>';
+  sel.innerHTML = html;
+  sel.value = atual||"";
+  sel.classList.toggle("ativo", !!atual);
+}
+
+function atualizarSelects(){
+  preencherSelect($("f-om"),     opcoes("om",function(p){return p.omBeneficiada;}), filtros.om);
+  preencherSelect($("f-cidade"), opcoes("cidade",function(p){return p.cidade;}), filtros.cidade);
+  preencherSelect($("f-uf"),     opcoes("uf",function(p){return p.uf;}), filtros.uf);
+  preencherSelect($("f-acao"),   opcoes("acao",function(p){return p.acaoOrcamentaria;}), filtros.acao);
+  preencherSelect($("f-cmila"),  opcoes("cmila",function(p){return p.cMilA;}), filtros.cmila,
+    function(k){ var n=NOMES_CMILA[k]; return n?" — "+n:""; });
+  preencherSelect($("f-orgao"),  opcoes("orgao",function(p){return p.orgaosGestores||p.orgaoGestor;}), filtros.orgao,
+    function(k){ return k===NAO_CLASSIFICADO?" ⚠":""; });
+}
+
+/* Barra proporcional GND3 (custeio) x GND4 (investimento) */
+function divisao(g3, g4, comLegenda){
+  g3 = g3||0; g4 = g4||0;
+  var soma = g3+g4;
+  if(soma<=0) return "";
+  var p3 = g3/soma, p4 = g4/soma;
+  var html = '<div class="divisao" role="img" aria-label="Custeio '+fmtPct.format(p3)+', investimento '+fmtPct.format(p4)+'">'+
+    (g3?'<i class="g3" style="width:'+(p3*100).toFixed(2)+'%"></i>':'')+
+    (g4?'<i class="g4" style="width:'+(p4*100).toFixed(2)+'%"></i>':'')+'</div>';
+  if(comLegenda) html += '<div class="legenda">'+
+    '<span><i style="background:var(--custeio)"></i>Custeio '+fmtPct.format(p3)+'</span>'+
+    '<span><i style="background:var(--investimento)"></i>Investimento '+fmtPct.format(p4)+'</span></div>';
+  return html;
+}
+
+function tagsProjeto(p){
+  var h = p.orgaoGestorConfirmado
+    ? '<span class="tag orgao">'+esc(p.orgaoGestor)+'</span>'
+    : '<span class="tag aviso" title="Código de Ação ainda não mapeado — órgão gestor a confirmar">⚠ a confirmar</span>';
+  (p.orgaosGestores||[]).slice(1).forEach(function(og){ h += '<span class="tag orgao">'+esc(og)+'</span>'; });
+  h += '<span class="tag acao">Ação '+esc(p.acaoOrcamentaria||"—")+'</span>';
+  h += '<span class="tag cmila">'+esc(p.cMilA||"—")+'</span>';
+  return h;
+}
+
+/* ---------- Renderização ---------- */
+function render(){
+  var lista = filtrados();
+  var total = 0, g3 = 0, g4 = 0;
+  lista.forEach(function(p){ total += p.total||0; g3 += p.gnd3||0; g4 += p.gnd4||0; });
+
+  /* indicadores */
+  $("kpiQtd").textContent = fmtNum.format(lista.length);
+  $("kpiQtdSub").textContent = lista.length===DADOS.projetos.length ? "todos os projetos" :
+    "de "+fmtNum.format(DADOS.projetos.length)+" no banco";
+  $("kpiTotal").textContent = fmtCompacto.format(total); $("kpiTotal").title = fmtBRL.format(total);
+  $("kpiTotalSub").textContent = fmtBRL.format(total);
+  $("kpiG3").textContent = fmtCompacto.format(g3); $("kpiG3").title = fmtBRL.format(g3);
+  $("kpiG3Sub").textContent = total ? fmtPct.format(g3/total)+" do total" : " ";
+  $("kpiG4").textContent = fmtCompacto.format(g4); $("kpiG4").title = fmtBRL.format(g4);
+  $("kpiG4Sub").textContent = total ? fmtPct.format(g4/total)+" do total" : " ";
+
+  $("resumo").innerHTML = "<strong>"+fmtNum.format(lista.length)+"</strong> projeto"+(lista.length===1?"":"s")+
+    " · <span class='valor'>"+fmtBRL.format(total)+"</span>";
+
+  var ativos = CHAVES.filter(function(k){return filtros[k];});
+  var badge = $("badgeNum");
+  badge.textContent = ativos.length;
+  badge.classList.toggle("on", ativos.length>0);
+  $("btnLimpar").disabled = !(ativos.length>0 || ordenacao!=="padrao");
+  $("btnVerResultados").textContent = "Ver "+fmtNum.format(lista.length)+" projeto"+(lista.length===1?"":"s");
+
+  /* chips dos filtros ativos (clique remove o filtro) */
+  var chips = ativos.map(function(k){
+    return '<button type="button" class="chip" data-remover="'+k+'" aria-label="Remover filtro '+esc(ROTULOS[k])+': '+esc(filtros[k])+'">'+
+      '<b>'+esc(ROTULOS[k])+'</b><span>'+esc(filtros[k])+'</span><span class="x">'+ico("x")+'</span></button>';
+  }).join("");
+  if(ativos.length>1) chips += '<button type="button" class="chip limpar" data-remover="*">Limpar tudo</button>';
+  $("chips").innerHTML = chips;
+
+  atualizarSelects();
+  $("ordenar").value = ordenacao;
+
+  var alvo = $("conteudo");
+  if(!lista.length){
+    alvo.innerHTML = '<div class="estado">'+ico("busca")+
+      '<h2>Nenhum projeto encontrado</h2>'+
+      '<p>Não há projetos que combinem com todos os filtros escolhidos.</p>'+
+      '<button type="button" class="btn btn-primario" data-remover="*">Limpar filtros</button></div>';
+    return;
+  }
+
+  if(ordenacao!=="padrao"){
+    lista = lista.slice();
+    if(ordenacao==="valor-desc") lista.sort(function(a,b){return (b.total||0)-(a.total||0);});
+    else if(ordenacao==="valor-asc") lista.sort(function(a,b){return (a.total||0)-(b.total||0);});
+    else if(ordenacao==="titulo") lista.sort(function(a,b){return a.titulo.localeCompare(b.titulo,"pt-BR");});
+    else if(ordenacao==="cidade") lista.sort(function(a,b){
+      return (a.cidade+a.uf).localeCompare(b.cidade+b.uf,"pt-BR");});
+  }
+
+  var html = '<div class="grade">';
+  lista.forEach(function(p){
+    html += '<article class="card" tabindex="0" role="button" data-id="'+esc(p.id)+'" '+
+      'aria-label="Ver detalhes: '+esc(p.titulo)+'">'+
+      '<div class="tags">'+tagsProjeto(p)+'</div>'+
+      '<h3>'+esc(p.titulo)+'</h3>'+
+      '<div class="meta">'+
+        '<div class="local">'+ico("pin")+'<span>'+esc(p.cidade)+' – '+esc(p.uf)+'</span></div>'+
+        '<div class="om">'+ico("om")+'<span>'+esc(p.omBeneficiada)+'</span></div>'+
+      '</div>'+
+      '<div class="card-valor">'+
+        '<div class="valor">'+(p.total!=null?fmtBRL.format(p.total):"—")+'</div>'+
+        divisao(p.gnd3,p.gnd4,true)+
+      '</div></article>';
+  });
+  html += '</div>';
+  alvo.innerHTML = html;
+}
+
+function limparFiltros(){
+  filtros = {om:"",cidade:"",uf:"",acao:"",cmila:"",orgao:""};
+  ordenacao = "padrao";
+  gravarURL(); render();
+}
+
+/* ---------- Painel de filtros (folha inferior no celular) ---------- */
+function abrirFiltros(){
+  $("painelFiltros").classList.add("open"); $("fundoPainel").classList.add("open");
+  $("btnFiltros").setAttribute("aria-expanded","true");
+  document.body.style.overflow = "hidden";
+}
+function fecharFiltros(){
+  if(!$("painelFiltros").classList.contains("open")) return;
+  $("painelFiltros").classList.remove("open"); $("fundoPainel").classList.remove("open");
+  $("btnFiltros").setAttribute("aria-expanded","false");
+  if(!$("overlay").classList.contains("open")) document.body.style.overflow = "";
+}
+
+/* ---------- Detalhe ---------- */
+function abrirDetalhe(id){
+  var p = DADOS.porId[id];
+  if(!p) return;
+  fecharFiltros();
+  var dado = function(rot,val,cls){
+    return '<div class="dado'+(cls?" "+cls:"")+'"><div class="rotulo">'+rot+'</div><div class="valor-d">'+val+'</div></div>';
+  };
+  var avisoOrgao = p.orgaoGestorConfirmado ? "" :
+    '<div class="aviso-classificacao">'+ico("alerta")+'<div><strong>Órgão gestor a confirmar:</strong> o código de Ação '+
+    'Orçamentária <strong>'+esc(p.acaoOrcamentaria)+'</strong> ainda não consta na tabela de referência. '+
+    'O projeto é exibido normalmente, sem classificação inventada.</div></div>';
+  var uo = p.unidadeOrcamentaria||{};
+  var brl = function(v){ return v!=null?fmtBRL.format(v):"—"; };
+  $("detalhe").innerHTML =
+    '<div class="detalhe-topo">'+
+      '<div class="linha1"><div class="tags">'+tagsProjeto(p)+'</div>'+
+        '<button class="icone-btn fechar" type="button" id="btnFechar" aria-label="Fechar">'+ico("x")+'</button></div>'+
+      '<h2>'+esc(p.titulo)+'</h2>'+
+      '<div class="local">'+ico("pin")+esc(p.cidade)+' – '+esc(p.uf)+
+        (p.cMilA? ' · '+esc(p.cMilA)+(p.cMilANome?' ('+esc(p.cMilANome)+')':''):'')+'</div>'+
+    '</div>'+
+    '<div class="detalhe-corpo">'+
+      avisoOrgao+
+      '<div class="valor-hero"><div class="rot">Valor total</div>'+
+        '<div class="num">'+brl(p.total)+'</div>'+
+        divisao(p.gnd3,p.gnd4,false)+
+        '<div class="gnds">'+
+          '<div><i style="background:var(--custeio)"></i>GND3 (custeio)<strong>'+brl(p.gnd3)+'</strong></div>'+
+          '<div><i style="background:var(--investimento)"></i>GND4 (investimento)<strong>'+brl(p.gnd4)+'</strong></div>'+
+        '</div></div>'+
+      '<div class="acoes-detalhe">'+
+        '<a class="btn btn-primario" href="'+esc(p.pdfDownloadUrl)+'" download="'+esc(p.id)+'.pdf" target="_blank" rel="noopener" data-baixar="'+esc(p.id)+'">'+
+          ico("baixar")+'Baixar PDF do projeto</a>'+
+        '<button class="btn btn-contorno" type="button" data-visor="'+esc(p.id)+'">'+ico("olho")+'Visualizar PDF</button>'+
+      '</div>'+
+      '<div class="bloco"><h4>Objetivo</h4><p>'+esc(p.objetivo||"—")+'</p></div>'+
+      '<div class="bloco"><h4>OM Beneficiada</h4><p>'+esc(p.omBeneficiada||"—")+'</p></div>'+
+      '<div class="grade-dados">'+
+        dado("Órgão gestor", esc((p.orgaosGestores||[p.orgaoGestor]).join(" · "))+(p.orgaoGestorConfirmado?"":" ⚠"))+
+        dado("Ação orçamentária", esc(p.acaoOrcamentaria||"—"))+
+        dado("Modalidade de aplicação", esc(p.modalidadeAplicacao||"—"))+
+        dado("Função", esc(p.funcao||"—"))+
+        dado("Subfunção", esc(p.subfuncao||"—"))+
+        dado("Programa", esc(p.programa||"—"))+
+        dado("Unidade orçamentária", esc(uo.codigo?uo.codigo+" — "+uo.nome:"—"), "largo")+
+      '</div>'+
+      '<div class="fonte-info">'+ico("doc")+'<span>Fonte: '+esc(p.pdfOrigem)+', página '+p.pdfPaginaOriginal+
+        '. O download acima contém apenas a página deste projeto.</span></div>'+
+    '</div>';
+  $("overlay").classList.add("open");
+  $("detalhe").scrollTop = 0;
+  document.body.style.overflow = "hidden";
+  if(emModoApp()) prefetchPdf(id);   /* deixa o PDF pronto para o botão Baixar */
+  $("btnFechar").addEventListener("click", fecharDetalhe);
+  $("btnFechar").focus({preventScroll:true});
+  if(location.hash.indexOf("#projeto="+id) !== 0)
+    history.pushState(null,"",location.pathname+location.search+"#projeto="+id);
+}
+/* Detecta o modo "aplicativo instalado" (ícone na tela de início). */
+function emModoApp(){
+  return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) ||
+         window.navigator.standalone === true ||
+         new URLSearchParams(location.search).has("modoapp");
+}
+/* Download sem navegar (evita ficar preso no PDF dentro do app):
+   1º tenta a folha de compartilhamento nativa; 2º download direto; 3º nova aba. */
+function blobDownload(blob, id){
+  var u = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = u; a.download = id + ".pdf";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); }, 5000);
+}
+var cachePdfs = {};
+function prefetchPdf(id){
+  var p = DADOS.porId[id];
+  if(!p) return null;
+  if(!cachePdfs[id]){
+    cachePdfs[id] = fetch(p.pdfDownloadUrl).then(function(r){
+      if(!r.ok) throw new Error("HTTP "+r.status);
+      return r.blob();
+    }).catch(function(e){ delete cachePdfs[id]; throw e; });
+  }
+  return cachePdfs[id];
+}
+function baixarPdf(id){
+  var p = DADOS.porId[id];
+  if(!p) return;
+  prefetchPdf(id).then(function(blob){
+    var arq = null;
+    try{ arq = new File([blob], id+".pdf", {type:"application/pdf"}); }catch(e){}
+    if(arq && navigator.share && navigator.canShare && navigator.canShare({files:[arq]})){
+      navigator.share({files:[arq], title:p.titulo}).catch(function(err){
+        if(!err || err.name !== "AbortError") blobDownload(blob, id);
+      });
+      return;
+    }
+    blobDownload(blob, id);
+  }).catch(function(){ window.open(p.pdfDownloadUrl, "_blank", "noopener"); });
+}
+
+var visorEmpilhado = false;
+function abrirVisor(id, empilhar){
+  var p = DADOS.porId[id];
+  if(!p) return;
+  $("visorTitulo").textContent = p.titulo;
+  var bx = $("visorBaixar");
+  bx.href = p.pdfDownloadUrl; bx.setAttribute("download", p.id+".pdf");
+  bx.setAttribute("data-baixar", id);
+  $("visorCorpo").innerHTML = '<div class="carregando-pdf">Carregando página do projeto…</div>';
+  var img = new Image();
+  img.alt = "Página do projeto na cartilha";
+  img.onload = function(){ $("visorCorpo").innerHTML=""; $("visorCorpo").appendChild(img); };
+  img.onerror = function(){
+    $("visorCorpo").innerHTML = '<div class="carregando-pdf">Não foi possível carregar a imagem. '+
+      'Use o botão Baixar acima para abrir o PDF.</div>';
+  };
+  img.src = p.previewUrl || p.pdfDownloadUrl;
+  $("visor").classList.add("open");
+  if(empilhar !== false){
+    history.pushState(null,"",location.pathname+location.search+"#projeto="+id+"&pdf");
+    visorEmpilhado = true;
+  } else {
+    visorEmpilhado = false;
+  }
+}
+function fecharVisorSo(){ $("visor").classList.remove("open"); }
+function fecharVisor(){
+  if(visorEmpilhado){ history.back(); }          /* popstate fecha e mantém o detalhe */
+  else {
+    fecharVisorSo();
+    var m = location.hash.match(/^#projeto=([^&]+)/);
+    if(m) history.replaceState(null,"",location.pathname+location.search+"#projeto="+m[1]);
+  }
+}
+function fecharDetalhe(){
+  fecharVisorSo();
+  $("overlay").classList.remove("open");
+  document.body.style.overflow = "";
+  if(location.hash.indexOf("#projeto=")===0)
+    history.replaceState(null,"",location.pathname+location.search);
+}
+
+/* ---------- Eventos ---------- */
+function ligarEventos(){
+  CHAVES.forEach(function(k){
+    $("f-"+k).addEventListener("change",function(){
+      filtros[this.dataset.chave] = this.value;
+      gravarURL(); render();
+    });
+  });
+  $("ordenar").addEventListener("change",function(){
+    ordenacao = this.value; gravarURL(); render();
+  });
+  $("btnLimpar").addEventListener("click", limparFiltros);
+  $("btnFiltros").addEventListener("click", abrirFiltros);
+  $("btnFecharPainel").addEventListener("click", fecharFiltros);
+  $("btnVerResultados").addEventListener("click", function(){ fecharFiltros(); var barra = document.querySelector(".barra");
+    window.scrollTo({top:$("conteudo").getBoundingClientRect().top+window.scrollY-(barra?barra.offsetHeight:0)-12,behavior:"smooth"}); });
+  $("fundoPainel").addEventListener("click", fecharFiltros);
+  document.addEventListener("click",function(e){
+    var rm = e.target.closest("[data-remover]");
+    if(rm){
+      var k = rm.getAttribute("data-remover");
+      if(k==="*") limparFiltros(); else { filtros[k] = ""; gravarURL(); render(); }
+      return;
+    }
+    var bd = e.target.closest("[data-baixar]");
+    if(bd && emModoApp()){ e.preventDefault(); baixarPdf(bd.getAttribute("data-baixar")); return; }
+    var bv = e.target.closest("[data-visor]");
+    if(bv){ abrirVisor(bv.getAttribute("data-visor")); return; }
+    var card = e.target.closest(".card");
+    if(card) abrirDetalhe(card.dataset.id);
+    if(e.target===$("overlay")) fecharDetalhe();
+  });
+  $("btnFecharVisor").addEventListener("click", fecharVisor);
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"){
+      if($("visor").classList.contains("open")){ fecharVisor(); return; }
+      if($("overlay").classList.contains("open")){ fecharDetalhe(); return; }
+      fecharFiltros();
+    }
+    if((e.key==="Enter"||e.key===" ") && document.activeElement &&
+        document.activeElement.classList.contains("card")){
+      e.preventDefault(); abrirDetalhe(document.activeElement.dataset.id);
+    }
+  });
+  window.addEventListener("popstate",function(){
+    lerURL(); render();
+    var m = location.hash.match(/^#projeto=([^&]+)(&pdf)?$/);
+    var id = m ? decodeURIComponent(m[1]) : null;
+    if(id && DADOS.porId[id]){
+      abrirDetalhe(id);
+      if(m[2]) abrirVisor(id, false); else fecharVisorSo();
+    } else fecharDetalhe();
+  });
+}
+
+/* ---------- Inicialização ---------- */
+function iniciar(){
+  lerURL();
+  fetch("data/projects.json", {cache:"no-cache"})  /* revalida a cada abertura */
+    .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+    .then(function(d){
+      DADOS = d;
+      DADOS.porId = {};
+      d.projetos.forEach(function(p){ DADOS.porId[p.id]=p; NOMES_CMILA[p.cMilA]=p.cMilANome; });
+      if(d.exercicio){ $("seloAno").textContent = d.exercicio; $("rodapeAno").textContent = d.exercicio; }
+      if(d.avisoEdicao){ $("avisoEdicaoTexto").textContent = d.avisoEdicao; $("avisoEdicao").hidden = false; }
+      var quando = d.geradoEm ? new Date(d.geradoEm) : null;
+      $("subtitulo").textContent = fmtNum.format(d.totalProjetos)+
+        " projetos das cartilhas oficiais"+
+        (quando? " · atualizado em "+quando.toLocaleDateString("pt-BR"):"");
+      ligarEventos();
+      render();
+      var m = location.hash.match(/^#projeto=([^&]+)(&pdf)?$/);
+      if(m && DADOS.porId[decodeURIComponent(m[1])]){
+        abrirDetalhe(decodeURIComponent(m[1]));
+        if(m[2]) abrirVisor(decodeURIComponent(m[1]), false);
+      }
+    })
+    .catch(function(err){
+      $("resumo").textContent = "";
+      $("conteudo").innerHTML = '<div class="estado">'+ico("alerta")+
+        '<h2>Não foi possível carregar os dados</h2>'+
+        '<p>Verifique sua conexão e tente novamente. ('+esc(err.message)+')</p>'+
+        '<button type="button" class="btn btn-primario" onclick="location.reload()">Tentar novamente</button></div>';
+    });
+}
+iniciar();
+})();
+</script>
+</body>
+</html>

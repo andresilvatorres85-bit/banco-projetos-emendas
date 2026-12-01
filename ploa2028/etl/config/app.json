@@ -1,0 +1,6 @@
+{
+  "_comentario": "Parâmetros da edição do aplicativo. 'repo_dados' é o repositório GitHub (dono/nome) com as cartilhas em PDF; enquanto as cartilhas do PLOA 2028 não forem publicadas, aponta para o repositório atual (PLOA 2027), servindo de base de teste. 'aviso_edicao' é exibido como faixa de aviso no topo do app; deixe vazio (\"\") para ocultá-la. Ao trocar o repositório, atualize também REPO_DADOS em .github/workflows/build-deploy.yml.",
+  "exercicio": 2028,
+  "repo_dados": "andresilvatorres85-bit/cartilhas",
+  "aviso_edicao": "Versão em montagem: enquanto as cartilhas do PLOA 2028 não são publicadas, o app exibe os projetos das cartilhas vigentes como base de referência."
+}

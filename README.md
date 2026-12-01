@@ -7,6 +7,10 @@ das cartilhas em PDF do repositório
 
 **Como publicar:** siga o passo a passo em [`DEPLOY.md`](DEPLOY.md).
 
+> **Nova edição — PLOA 2028:** o app da próxima edição, com novo layout e a
+> mesma estrutura, está sendo montado em separado na pasta
+> [`ploa2028/`](ploa2028/README.md). Este app (PLOA 2027) não é alterado por ela.
+
 ## O que o app faz
 
 - Lista os **718 projetos** (situação em jul/2026) extraídos página a página
